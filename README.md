@@ -52,8 +52,9 @@
 ## เรื่องที่ควรรู้
 
 - คำทำนายเขียนไว้ล่วงหน้า ไม่ได้ใช้ AI และไม่ได้วิเคราะห์คำถามที่พิมพ์
-- คำถามไม่ถูกส่งออกไปไหน เบราว์เซอร์จำไว้แค่ภาษาที่เลือก
-- ผลดูดวงไม่ถูกบันทึก ถ้ารีเฟรชหน้าจะต้องเริ่มใหม่
+- คำถามและผลดูดวงอยู่ในเบราว์เซอร์ของผู้เล่นเท่านั้น ไม่ถูกส่งออกไปไหน จึงไม่ต้องมีฐานข้อมูล
+- เผลอรีเฟรชหน้าก็ไม่หาย เกมที่เล่นค้างไว้อยู่จนกว่าจะปิดแท็บหรือกด "ดูดวงอีกครั้ง"
+- ไม่มีประวัติย้อนหลัง ถ้าอยากเก็บคำทำนายไว้ให้กดคัดลอก
 - ฟอนต์โหลดจาก Google Fonts ถ้าไม่ได้ต่อเน็ตยังเล่นได้ แต่ตัวอักษรจะเปลี่ยนเป็นแบบของเครื่อง
 
 ## ไฟล์ในโปรเจกต์
@@ -106,7 +107,7 @@
 
 **A reading has six steps:** choose a topic, ask a question, shuffle, cut the deck, pick your cards and reveal them. Pick 1 card for a short answer, or 3 cards for a past, present and future story.
 
-**Good to know:** readings are pre-written, with no AI. Your question is not analysed or sent anywhere, and readings are not saved. Fonts load from Google Fonts.
+**Good to know:** readings are pre-written, with no AI. Your question is not analysed or sent anywhere. A reading survives a page refresh, and is cleared when you close the tab or start a new one. Fonts load from Google Fonts.
 
 **Card images:** Rider–Waite, 1909, drawn by Pamela Colman Smith, listed as public domain on Wikimedia Commons.
 

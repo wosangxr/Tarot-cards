@@ -63,6 +63,21 @@ const blank=()=>({step:1,topic:null,n:0,q:'',rev:true,order:[],picks:[],open:[]}
 let S=blank(),L='th',busy=false,stopShuffle=null,filter='all';
 try{if(localStorage.getItem('tarot-lang')==='en')L='en'}catch{}
 let t=T[L];
+
+/* จำเกมที่เล่นค้างไว้ในแท็บนี้ เผื่อรีเฟรชหน้า ปิดแท็บแล้วเบราว์เซอร์ล้างให้ */
+const SAVE='tarot-game';
+function save(){try{if(S.step>1||S.topic||S.n)sessionStorage.setItem(SAVE,JSON.stringify(S));else sessionStorage.removeItem(SAVE)}catch{}}
+function saved(){try{return JSON.parse(sessionStorage.getItem(SAVE))}catch{return null}}
+/* ข้อมูลที่ไม่ครบหรือเสีย ให้เริ่มใหม่ดีกว่าเปิดหน้าค้าง */
+function valid(s){
+  try{
+    const has=k=>Object.hasOwn(T.th.topic,k),at=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+    return at(s.step-1,6)&&typeof s.q==='string'&&(s.topic===null||has(s.topic))&&[0,1,3].includes(s.n)&&(s.step<2||has(s.topic)&&s.n>0)
+      &&(s.step<4&&!s.order.length||s.order.length===78&&new Set(s.order.map(x=>x[0])).size===78&&s.order.every(([i,v])=>at(i,78)&&at(v,2)))
+      &&s.picks.length<=3&&s.picks.every(p=>p===null||at(p,78))&&s.open.every(i=>at(i,s.n))
+      &&(s.step<6||s.picks.length===s.n&&!s.picks.includes(null));
+  }catch{return false}
+}
 const inDeck=()=>location.hash==='#deck';
 
 const rnd=n=>{const a=new Uint32Array(1),m=2**32-2**32%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
@@ -74,7 +89,7 @@ function shuffle(){
 const say=x=>$('#live').textContent=x;
 function flare(){const f=$('.flare');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 
-function go(step){stopShuffle?.();S.step=step;busy=false;render();scrollTo(0,0);if(step>1)$('#stage h2')?.focus({preventScroll:true})}
+function go(step){stopShuffle?.();S.step=step;busy=false;save();render();scrollTo(0,0);if(step>1)$('#stage h2')?.focus({preventScroll:true})}
 function render(){
   const deck=inDeck();
   document.documentElement.lang=L;document.title=t.title;
@@ -256,8 +271,10 @@ document.addEventListener('click',e=>{
   else if(D.f){filter=D.f;viewDeck();$(`[data-f="${filter}"]`).focus()}
   else if(D.info)showCard(+D.info);
   else if(b.id==='close')$('#info').close();
+  save();
 });
-document.addEventListener('input',e=>{if(e.target.id==='q')S.q=e.target.value;if(e.target.id==='rev')S.rev=e.target.checked});
+document.addEventListener('input',e=>{if(e.target.id==='q')S.q=e.target.value;if(e.target.id==='rev')S.rev=e.target.checked;save()});
+addEventListener('pagehide',save);
 document.addEventListener('keydown',e=>{
   const i=e.target.dataset?.c,d={ArrowRight:1,ArrowLeft:-1,ArrowDown:26,ArrowUp:-26}[e.key];if(i==null||!d)return;e.preventDefault();
   let j=+i+d;while(S.picks.includes(j))j+=Math.sign(d);const x=$(`[data-c="${j}"]`);if(x){e.target.tabIndex=-1;x.tabIndex=0;x.focus()}
@@ -267,6 +284,6 @@ let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW
 $('#rays').innerHTML=Array.from({length:24},(_,i)=>{const a=i*Math.PI/12,c=Math.cos(a),s=Math.sin(a);return `<path d="M${720+430*c} ${850+206*s}L${720+570*c} ${850+282*s}"/>`}).join('');
 
 const hot=window.claude?.hot;hot?.snapshot(()=>({...S,lang:L}));
-const boot=d=>{if(d?.step){const {lang,...s}=d;S={...blank(),...s};if(T[lang]){L=lang;t=T[L]}}render()};
+const boot=d=>{const {lang,...s}=d?.step?d:saved()||{},g={...blank(),...s};if(valid(g))S=g;if(T[lang]){L=lang;t=T[L]}render()};
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
